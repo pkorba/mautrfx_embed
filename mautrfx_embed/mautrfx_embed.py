@@ -13,7 +13,6 @@ from .formatters.sharedfmt import SharedFmt
 from .parsers.bsky import Bsky
 from .parsers.mastodon import Mastodon
 from .parsers.twitter import Twitter
-from .parsers.reddit import Reddit
 from .parsers.instagram import Instagram
 from .parsers.tiktok import Tiktok
 from .parsers.lemmy import Lemmy
@@ -32,14 +31,12 @@ class Config(BaseProxyConfig):
         helper.copy("thumbnail_small")
         helper.copy("forum_max_length")
         helper.copy("localtime")
-        helper.copy("reddit_excluded_flairs")
         helper.copy("fedi_excluded_flairs")
         helper.copy("fedi_excluded_comment_flairs")
         helper.copy("twitter_domains")
         helper.copy("bluesky_domains")
         helper.copy("instagram_domains")
         helper.copy("tiktok_domains")
-        helper.copy("reddit_domains")
 
 
 class MautrFxEmbedBot(Plugin):
@@ -56,10 +53,6 @@ class MautrFxEmbedBot(Plugin):
     )
     MASTODON_URL = re.compile(
         r"(?P<base_url>https://[^/]+)/@[A-Za-z0-9_]+/(?P<status_id>[0-9]+)"
-    )
-    REDDIT_URL = re.compile(
-        r"https://[^/]+(?:/r/[A-Za-z0-9_.]+)?(?:/comments)?/"
-        r"(?P<post_id>[A-Za-z0-9]+)(?:/[^/]*?/(?P<comment_id>[A-Za-z0-9]+))?"
     )
     LEMMY_URL = re.compile(
         r"^(?P<base_url>https://[^/]+)/"
@@ -104,7 +97,6 @@ class MautrFxEmbedBot(Plugin):
             "mastodon": Mastodon(loop=self.loop, utils=self.utils),
             "bsky": Bsky(loop=self.loop, utils=self.utils),
             "twitter": Twitter(utils=self.utils),
-            "reddit": Reddit(utils=self.utils),
             "instagram": Instagram(loop=self.loop, utils=self.utils),
             "tiktok": Tiktok(loop=self.loop),
             "lemmy": Lemmy(loop=self.loop, utils=self.utils),
@@ -153,7 +145,6 @@ class MautrFxEmbedBot(Plugin):
             self._handle_bluesky,
             self._handle_instagram,
             self._handle_tiktok,
-            self._handle_reddit,
             self._handle_mastodon,
             self._handle_lemmy,
             self._handle_piefed
@@ -195,18 +186,6 @@ class MautrFxEmbedBot(Plugin):
         for domain in self.config["tiktok_domains"]:
             if url.startswith(f"https://{domain}"):
                 return "tiktok", url.replace(domain, "vm.tiktok.com")
-        return None
-
-    async def _handle_reddit(self, url: str) -> tuple[str, str] | None:
-        comment_url = "https://api.reddit.com/api/info/?id=t1_"
-        post_url = "https://api.reddit.com/api/info/?id=t3_"
-        for domain in self.config["reddit_domains"]:
-            if url.startswith(f"https://{domain}"):
-                m = self.REDDIT_URL.match(url)
-                if m is not None:
-                    if m.group("comment_id") is not None:
-                        return "reddit", f"{comment_url}{m.group("comment_id")}"
-                    return "reddit", f"{post_url}{m.group("post_id")}"
         return None
 
     async def _handle_mastodon(self, url: str) -> tuple[str, str] | None:

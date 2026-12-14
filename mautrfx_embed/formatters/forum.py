@@ -10,7 +10,7 @@ class Forum:
 
     async def get_title(self, post: ForumPost, is_html: bool = True) -> str:
         """
-        Get title of the post along with flair, information about user who posted it, and subreddit
+        Get title of the post along with flair, information about user who posted it, and community
         :param post: ForumPost object
         :param is_html: True for HTML, False for Markdown
         :return: Title of the post
@@ -73,20 +73,12 @@ class Forum:
         :return: Number of user interactions with the post/comment
         """
         text = []
-        if data.qtype == "reddit":
-            if data.score:
-                text.append(f"⬆️ {data.score}")
-            if data.upvote_ratio:
-                text.append(f"({data.upvote_ratio}%)")
-            if data.comments:
-                text.append(f"💬 {data.comments}")
-        else:
-            if data.upvotes:
-                text.append(f"⬆️ {data.upvotes}")
-            if data.downvotes:
-                text.append(f"⬇️ {data.downvotes}")
-            if data.comments:
-                text.append(f"💬 {data.comments}")
+        if data.upvotes:
+            text.append(f"⬆️ {data.upvotes}")
+        if data.downvotes:
+            text.append(f"⬇️ {data.downvotes}")
+        if data.comments:
+            text.append(f"💬 {data.comments}")
 
         if text:
             # HTML

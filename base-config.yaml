@@ -6,7 +6,6 @@ thumbnail_large: 300
 thumbnail_small: 120
 forum_max_length: 1000
 localtime: true
-reddit_excluded_flairs:
 fedi_excluded_flairs:
 fedi_excluded_comment_flairs:
 twitter_domains:
@@ -54,24 +53,3 @@ instagram_domains:
   - "uuinstagram.com"
 tiktok_domains:
   - "vm.tiktok.com"
-reddit_domains:
-  - "reddit.com"
-  - "www.reddit.com"
-  - "old.reddit.com"
-  - "new.reddit.com"
-  - "redd.it"
-  - "rxddit.com"
-  - "www.rxddit.com"
-  - "old.rxddit.com"
-  - "new.rxddit.com"
-  - "vxreddit.com"
-  - "www.vxreddit.com"
-  - "old.vxreddit.com"
-  - "new.vxreddit.com"
-  - "l.opnxng.com"
-  - "safereddit.com"
-  - "redlib.catsarch.com"
-  - "red.artemislena.eu"
-  - "redlib.cow.rip"
-  - "redlib.nadeko.net"
-  - "redlib.privadency.com"
