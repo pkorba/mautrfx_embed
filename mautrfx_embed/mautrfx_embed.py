@@ -129,7 +129,7 @@ class MautrFxEmbedBot(Plugin):
         for preview in previews:
             content = await self._prepare_message(preview)
             try:
-                await evt.respond(content)
+                await evt.respond(content, extra_content={"m.url_previews": []})
             except MTooLarge:
                 self.log.error("Message content too large.")
 
