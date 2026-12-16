@@ -1,5 +1,5 @@
 # MautrFxEmbed  
-A maubot plugin that passively scans your chats for links to X/Twitter, BlueSky, Mastodon posts, Reddit, Lemmy, Piefed posts or comments, Instagram reels, TikTok videos, and responds with a message that embeds the content of those links. This project was inspired by FxEmbed.
+A maubot plugin that passively scans your chats for links to X/Twitter, BlueSky, Mastodon posts, Lemmy, Piefed posts or comments, Instagram reels, TikTok videos, and responds with a message that embeds the content of those links. This project was inspired by FxEmbed.
 
 The plugin requires the following Python packages that are not part of the default maubot installation:
 * pillow
@@ -23,8 +23,8 @@ pip install --upgrade pillow filetype html2text lxml markdown
 - thumbnails function as links to the original media
 - plugin supports the translation syntax from FxEmbed but only for X/Twitter posts
 - plugin respects NSFW status of original posts, but it's possible to override this in the settings
-- links to videos bring you directly to a barebones media player. No need to deal with clunky Reddit's / Instagram's video players
-- for Reddit, Lemmy, and Piefed the plugin supports both post links and comment permalinks
+- links to videos bring you directly to a barebones media player
+- for Lemmy and Piefed the plugin supports both post links and comment permalinks
 
 ## Screenshots  
 <img width="30%" height="30%" alt="twitter_video" src="https://github.com/user-attachments/assets/bc714d3d-85ab-4f79-9ace-9c863b68b4ca" />
@@ -32,7 +32,6 @@ pip install --upgrade pillow filetype html2text lxml markdown
 <img width="30%" height="30%" alt="mastodon" src="https://github.com/user-attachments/assets/644140b2-e432-4796-a3d9-8d783372a924" />
 <img width="30%" height="30%" alt="bsky" src="https://github.com/user-attachments/assets/214d307a-0e5f-4da6-a1e9-8c58745a08b6" />
 <img width="30%" height="30%" alt="twitter_translate" src="https://github.com/user-attachments/assets/9f7dcf9b-94e4-41fd-a1e3-090a59b93306" />
-<img width="30%" height="30%" alt="reddit" src="https://github.com/user-attachments/assets/36acdec1-2d64-4fdd-9d34-83b6b771ae1c" />
 <img width="30%" height="30%" alt="instagram" src="https://github.com/user-attachments/assets/081ad747-e486-4967-90b4-b5fc10c2bfa9" />
 
 ## Usage  
@@ -42,11 +41,11 @@ Just paste a link in the chat. The bot will scan the message and if it matches t
 You can configure the plugin in maubot's control panel.  
 * `nitter_redirect` - this setting controls whether the plugin will replace most of X/Twitter links within an embed with links using address defined in `nitter_url` (default: `true`)  
 * `nitter_url`: address of a Nitter instance (default: `twiiit.com`)  
-* `player` - address of a HLS media player that is capable of playing BlueSky/Reddit video links. (default: `https://korba.neocities.org/player?url=`)
+* `player` - address of a HLS media player that is capable of playing BlueSky video links. (default: `https://korba.neocities.org/player?url=`)
 * `show_nsfw` - by default plugin respects spoiler status of the post and blurs sensitive media. If you want to override these settings, you can set this pref to `true` (default `false`)
 * `thumbnail_large` - maximum thumbnail size in pixels when there's only one image/video in a post/quote
 * `thumbnail_small` - maximum thumbnail size in pixels when there's more than one image/video in a post/quote
-* `forum_max_length` - maximum length of a Reddit/Lemmy post before its content is hidden in `<details>` disclosure widget. Applies to Reddit, Lemmy, Instagram, and TikTok posts.
+* `forum_max_length` - maximum length of a forum type post before its content is hidden in `<details>` disclosure widget. Applies to Lemmy, Instagram, and TikTok posts.
 * `localtime`  - if `true` uses local time, if `false` uses UTC time zone (default `true`)
 * `translation_only` - if `true` the original text of the tweet is omitted and only translated text is shown, if `false` both original text and translation are visible
 * `fedi_excluded_flairs` - list of Lemmy/Piefed flairs for which a post content preview is not generated
