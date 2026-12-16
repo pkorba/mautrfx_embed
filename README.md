@@ -41,22 +41,22 @@ Just paste a link in the chat. The bot will scan the message and if it matches t
 ## Configuration  
 You can configure the plugin in maubot's control panel.  
 * `nitter_redirect` - this setting controls whether the plugin will replace most of X/Twitter links within an embed with links using address defined in `nitter_url` (default: `true`)  
-* `nitter_url`: address of a Nitter instance (default: `nitter.net`)  
+* `nitter_url`: address of a Nitter instance (default: `twiiit.com`)  
 * `player` - address of a HLS media player that is capable of playing BlueSky/Reddit video links. (default: `https://korba.neocities.org/player?url=`)
 * `show_nsfw` - by default plugin respects spoiler status of the post and blurs sensitive media. If you want to override these settings, you can set this pref to `true` (default `false`)
 * `thumbnail_large` - maximum thumbnail size in pixels when there's only one image/video in a post/quote
 * `thumbnail_small` - maximum thumbnail size in pixels when there's more than one image/video in a post/quote
 * `forum_max_length` - maximum length of a Reddit/Lemmy post before its content is hidden in `<details>` disclosure widget. Applies to Reddit, Lemmy, Instagram, and TikTok posts.
 * `localtime`  - if `true` uses local time, if `false` uses UTC time zone (default `true`)
-* `reddit_excluded_flairs` - list of Reddit flairs for which a post content preview is not generated
+* `translation_only` - if `true` the original text of the tweet is omitted and only translated text is shown, if `false` both original text and translation are visible
 * `fedi_excluded_flairs` - list of Lemmy/Piefed flairs for which a post content preview is not generated
 * `fedi_excluded_comment_flairs` - list of Lemmy/Piefed flairs for which a comment content preview is not generated
 
 Settings contain several whitelists with URLs for each of the supported services. The lists contain original service's addresses but can also contain URLs of alternative privacy frontends like Nitter or Redlib instances. You can freely add new or remove existing URLs from there. There are no lists for Mastodon, Lemmy, and Piefed because there are hundreds of instances of these, and it's impossible to list them all. That's why the plugin tries to recognize these purely based on a regular expression. This may lead to some false positives, but in that case the plugin will just fail silently.
 
 ## FAQ  
-**Q:** Why BlueSky/Reddit videos open in a website with some suspicious looking URL?  
-**A:** BlueSky and Reddit don't provide nice links that can be played in a browser out of the box. For that, you need a HLS player. I couldn't find an existing trustworthy website with such a player for this, so I made my own and put it on my page on neocities.org. If you want, you can host your own player. The player code is included in player.html inside this repository.
+**Q:** Why BlueSky videos open in a website with some suspicious looking URL?  
+**A:** BlueSky doesn't provide nice links that can be played in a browser out of the box. For that, you need a HLS player. I couldn't find an existing trustworthy website with such a player for this, so I made my own and put it on my page on neocities.org. If you want, you can host your own player. The player code is included in player.html inside this repository.
 
 **Q:** But why don't you just attach the video to the message instead of doing this mumbo jumbo with custom media player that opens inside a browser?  
 **A:** I don't want to download and then reupload the videos to the Matrix server. It would take too much time to generate a message that way. Other than that, file size limits for attachments can differ depending on a Matrix server. It's usually around 100 MiB. So not every video could be uploaded anyway, because file size limits of some social media allow for videos much bigger than that (Twitter videos can be up to 16 GiB in size). It also costs money to host a Matrix server. Storing big blobs of data increases these costs. Many Matrix servers already operate on a shoestring budget. I don't want users of this plugin to accidentally become a burden to some poor Synapse administrator, because there are users who spam chat with Twitter links containing a lot of videos.
@@ -76,13 +76,12 @@ Settings contain several whitelists with URLs for each of the supported services
 - Mastodon - [Mastodon API](https://docs.joinmastodon.org/methods/statuses/#get)
 - Instagram - kkinstagram/Instagram website
 - TikTok - TikTok website
-- Reddit - [Reddit API](https://old.reddit.com/dev/api#GET_api_info)
 - Lemmy - [Lemmy API](https://join-lemmy.org/api/main#tag/Post/operation/GetPost)
 - Piefed - [Piefed API](https://crust.piefed.social/api/alpha/swagger)
 
 ### Known issues  
 - If you put a URL inside a spoiler, bot does not generate preview at all. It's unlikely that obscuring a whole preview will be implemented, because that works correctly only in Element Web/Desktop.
-- Currently, posts of *event* type are not supported (Reddit, Piefed)
+- Currently, posts of *event* type are not supported (Piefed)
 
 ## Disclaimer  
-This plugin is not affiliated with X/Twitter, Bluesky, Mastodon, Instagram, TikTok, Reddit, Lemmy, Piefed, FxEmbed, and kkinstagram. It is not intended for commercial use or any purpose that violates Terms of Service of mentioned services. By using this plugin, you acknowledge that you will not use it in a way that infringes on these service's terms.
+This plugin is not affiliated with X/Twitter, Bluesky, Mastodon, Instagram, TikTok, Lemmy, Piefed, FxEmbed, and kkinstagram. It is not intended for commercial use or any purpose that violates Terms of Service of mentioned services. By using this plugin, you acknowledge that you will not use it in a way that infringes on these service's terms.
