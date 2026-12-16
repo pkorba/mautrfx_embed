@@ -168,11 +168,12 @@ class Utilities:
             # If it's a thumbnail to a video file and not NSFW, add play button overlay
             elif image[3]:
                 self._add_overlay(img, self.files["play"])
-            # The result is a JPEG so we have to remove the transparency layer if there is one
-            if img.mode in ("RGBA", "P"):
-                img = img.convert("RGB")
+            # Keep transparency for WebP when the image has an alpha channel
+            # or a palette transparency entry.
+            has_alpha = "A" in img.getbands() or "transparency" in img.info
+            img = img.convert("RGBA" if has_alpha else "RGB")
             img_byte_arr = io.BytesIO()
-            img.save(img_byte_arr, format="JPEG", quality=90)
+            img.save(img_byte_arr, format="WEBP", quality=94)
             img_byte_arr.seek(0)
             image = img_byte_arr.getvalue()
         except (OSError, ValueError, TypeError, FileNotFoundError, UnidentifiedImageError) as e:
@@ -197,7 +198,7 @@ class Utilities:
             overlay_s = min(img_w, img_h) // 2
             if overlay_s < play_img.width:
                 play_img = play_img.resize((overlay_s, overlay_s), Image.Resampling.LANCZOS)
-            offset = ((img_w - play_img.width) // 2, (img_h - play_img.width) // 2)
+            offset = ((img_w - play_img.width) // 2, (img_h - play_img.height) // 2)
             img.paste(play_img, offset, play_img)
         except (OSError, ValueError, TypeError, FileNotFoundError, UnidentifiedImageError) as e:
             self.bot.log.error(f"Error adding play button overlay to the thumbnail: {e}")
@@ -237,7 +238,7 @@ class Utilities:
         if not image_data:
             return "", 0, 0
 
-        mxc_uri = await self.upload_media(image_data, "image/jpeg", "thumbnail.jpg")
+        mxc_uri = await self.upload_media(image_data, "image/webp", "thumbnail.webp")
         return mxc_uri, width, height
 
     async def upload_media(self, data: bytes, mime: str, name: str) -> str:
