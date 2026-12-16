@@ -20,6 +20,7 @@ class Twitter:
         data = data["tweet"]
         videos, photos = await self._parse_media(data)
         translation = data.get("translation")
+
         return BlogPost(
             text=data["raw_text"]["text"],
             url=None,
@@ -42,7 +43,7 @@ class Twitter:
             link=None,
             quote=await self.parse_quote(data),
             translation=translation["text"] if translation is not None else None,
-            translation_lang=translation.get("source_lang_en") if translation is not None else None,
+            translation_lang=await self.parse_translation_lang(translation),
             qtype="twitter",
             name="✖️ X (Twitter)",
             sensitive=data.get("possibly_sensitive", False),
@@ -59,6 +60,8 @@ class Twitter:
         if not quote:
             return None
         q_videos, q_photos = await self._parse_media(quote)
+        translation = quote.get("translation")
+
         return BlogPost(
                 text=quote["raw_text"]["text"],
                 url=quote["url"],
@@ -80,13 +83,28 @@ class Twitter:
                 poll=await self._parse_poll(quote),
                 link=None,
                 quote=await self._get_child_quote_info(quote.get("quote")),
-                translation=None,
-                translation_lang=None,
+                translation=translation["text"] if translation is not None else None,
+                translation_lang=await self.parse_translation_lang(translation),
                 qtype="twitter",
                 name="✖️ X (Twitter)",
                 sensitive=data.get("possibly_sensitive", False),
                 spoiler_text=None
             )
+
+    async def parse_translation_lang(self, translation: Any) -> str | None:
+        if not translation:
+            return None
+
+        translation_lang = translation.get("source_lang_en")
+        if translation_lang:
+            return translation_lang
+
+        translation_from = translation.get("source_lang", "")
+        translation_to = translation.get("target_lang", "")
+        if translation_from or translation_to:
+            return f"{translation_from.upper() or '?'} to {translation_to.upper() or '?'}"
+
+        return None
 
     async def _parse_community_note(self, data: Any) -> str:
         """

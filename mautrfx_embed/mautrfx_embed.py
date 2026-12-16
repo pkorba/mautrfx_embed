@@ -31,6 +31,7 @@ class Config(BaseProxyConfig):
         helper.copy("thumbnail_small")
         helper.copy("forum_max_length")
         helper.copy("localtime")
+        helper.copy("translation_only")
         helper.copy("fedi_excluded_flairs")
         helper.copy("fedi_excluded_comment_flairs")
         helper.copy("twitter_domains")

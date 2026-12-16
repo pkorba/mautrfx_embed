@@ -46,6 +46,10 @@ class Blog:
         text = data.text
         if not text:
             return ""
+
+        if data.translation and self.utils.config["translation_only"]:
+            return ""
+
         # HTML
         if is_html:
             if data.facets:
@@ -82,18 +86,25 @@ class Blog:
         if not data.translation:
             return ""
 
-        src_lang = f"from {data.translation_lang}" if data.translation_lang is not None else "text"
+        src_lang = f"from {data.translation_lang}" if data.translation_lang else "text"
         # HTML
         if is_html:
-            return (
-                f"<blockquote>📝 <b>Translated {src_lang}</b><br>"
+            result = (
+                f"🌐 <b>Translated {src_lang}</b><br>"
                 f"{data.translation.replace('\n', '<br>')}"
-                f"</blockquote>"
             )
+
+            if self.utils.config["translation_only"]:
+                return result
+
+            return f"<blockquote>{result}</blockquote>"
+
         # Markdown
+        prefix = "> " if self.utils.config["translation_only"] else "> > "
         return (
-            f"> > 📝 **Translated {src_lang}**  \n"
-            f"> > {data.translation.replace('\n', '  \n> > ')}  \n>  \n")
+            f"{prefix}🌐 **Translated {src_lang}**  \n"
+            f"{prefix}{data.translation.replace('\n', f'  \n{prefix}')}  \n>  \n"
+        )
 
     async def get_quote(self, data: BlogPost, is_html: bool = True) -> str:
         """
@@ -108,6 +119,16 @@ class Blog:
         text += await self.get_quote_author(data, is_html)
         res = await self.get_text(data, is_html)
         text += res if is_html else res.replace("> ", "> > ")
+
+        res = await self.get_translation(data, is_html)
+        if is_html:
+            text += res
+        else:
+            text += (
+                res.replace("> ", "> > ") if self.utils.config["translation_only"]
+                else res.replace("> > ", "> > > ")
+            )
+
         res = await self.fmt.get_poll(data.poll, is_html)
         text += res if is_html else res.replace("> > ", "> > > ")
         if is_html:
