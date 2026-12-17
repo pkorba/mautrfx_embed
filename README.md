@@ -1,5 +1,5 @@
 # MautrFxEmbed  
-A maubot plugin that passively scans your chats for links to X/Twitter, BlueSky, Mastodon posts, Lemmy, Piefed posts or comments, Instagram reels, TikTok videos, and responds with a message that embeds the content of those links. This project was inspired by FxEmbed.
+A maubot plugin that passively scans your chats for links to X/Twitter, BlueSky, Mastodon posts, Lemmy, Piefed posts or comments, Instagram reels, and responds with a message that embeds the content of those links. This project was inspired by FxEmbed.
 
 The plugin requires the following Python packages that are not part of the default maubot installation:
 * pillow
@@ -24,7 +24,7 @@ pip install --upgrade pillow filetype html2text lxml markdown
 - plugin supports the translation syntax from FxEmbed but only for X/Twitter posts
 - plugin respects NSFW status of original posts, but it's possible to override this in the settings
 - links to videos bring you directly to a barebones media player
-- for Lemmy and Piefed the plugin supports both post links and comment permalinks
+- for Lemmy and Piefed the plugin supports links to both posts and comments
 
 ## Screenshots  
 <img width="30%" height="30%" alt="twitter_video" src="https://github.com/user-attachments/assets/bc714d3d-85ab-4f79-9ace-9c863b68b4ca" />
@@ -51,7 +51,7 @@ You can configure the plugin in maubot's control panel.
 * `fedi_excluded_flairs` - list of Lemmy/Piefed flairs for which a post content preview is not generated
 * `fedi_excluded_comment_flairs` - list of Lemmy/Piefed flairs for which a comment content preview is not generated
 
-Settings contain several whitelists with URLs for each of the supported services. The lists contain original service's addresses but can also contain URLs of alternative privacy frontends like Nitter or Redlib instances. You can freely add new or remove existing URLs from there. There are no lists for Mastodon, Lemmy, and Piefed because there are hundreds of instances of these, and it's impossible to list them all. That's why the plugin tries to recognize these purely based on a regular expression. This may lead to some false positives, but in that case the plugin will just fail silently.
+Settings contain several whitelists with URLs for each of the supported services. The lists contain original service's addresses but can also contain URLs of alternative privacy frontends like Nitter instances. You can freely add new or remove existing URLs from there. There are no lists for Mastodon, Lemmy, and Piefed because there are hundreds of instances of these, and it's impossible to list them all. That's why the plugin tries to recognize these purely based on a regular expression. This may lead to some false positives, but in that case the plugin will just fail silently.
 
 ## FAQ  
 **Q:** Why BlueSky videos open in a website with some suspicious looking URL?  
@@ -74,7 +74,6 @@ Settings contain several whitelists with URLs for each of the supported services
 - Bluesky - [Bluesky API](https://docs.bsky.app/docs/api/app-bsky-feed-get-post-thread)
 - Mastodon - [Mastodon API](https://docs.joinmastodon.org/methods/statuses/#get)
 - Instagram - kkinstagram/Instagram website
-- TikTok - TikTok website
 - Lemmy - [Lemmy API](https://join-lemmy.org/api/main#tag/Post/operation/GetPost)
 - Piefed - [Piefed API](https://crust.piefed.social/api/alpha/swagger)
 
@@ -83,4 +82,4 @@ Settings contain several whitelists with URLs for each of the supported services
 - Currently, posts of *event* type are not supported (Piefed)
 
 ## Disclaimer  
-This plugin is not affiliated with X/Twitter, Bluesky, Mastodon, Instagram, TikTok, Lemmy, Piefed, FxEmbed, and kkinstagram. It is not intended for commercial use or any purpose that violates Terms of Service of mentioned services. By using this plugin, you acknowledge that you will not use it in a way that infringes on these service's terms.
+This plugin is not affiliated with X/Twitter, Bluesky, Mastodon, Instagram, Lemmy, Piefed, FxEmbed, and Instagram. It is not intended for commercial use or any purpose that violates Terms of Service of mentioned services. By using this plugin, you acknowledge that you will not use it in a way that infringes on these service's terms.
