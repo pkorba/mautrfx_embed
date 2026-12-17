@@ -197,6 +197,16 @@ class Piefed:
                 filetype="p"
             )
             photos.append(photo)
+        elif data["post"].get("post_type") == "Gallery":
+            for image in data["post"].get("gallery", []):
+                photo = Media(
+                    width=0,
+                    height=0,
+                    url=image,
+                    thumbnail_url=image,
+                    filetype="p"
+                )
+                photos.append(photo)
         else:
             thumbnail = await self._parse_thumbnail(data)
             if thumbnail:
