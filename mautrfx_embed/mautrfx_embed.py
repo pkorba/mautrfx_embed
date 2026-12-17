@@ -14,7 +14,6 @@ from .parsers.bsky import Bsky
 from .parsers.mastodon import Mastodon
 from .parsers.twitter import Twitter
 from .parsers.instagram import Instagram
-from .parsers.tiktok import Tiktok
 from .parsers.lemmy import Lemmy
 from .parsers.piefed import Piefed
 from .resources.datastructures import BlogPost, ForumPost
@@ -37,7 +36,6 @@ class Config(BaseProxyConfig):
         helper.copy("twitter_domains")
         helper.copy("bluesky_domains")
         helper.copy("instagram_domains")
-        helper.copy("tiktok_domains")
 
 
 class MautrFxEmbedBot(Plugin):
@@ -99,7 +97,6 @@ class MautrFxEmbedBot(Plugin):
             "bsky": Bsky(loop=self.loop, utils=self.utils),
             "twitter": Twitter(utils=self.utils),
             "instagram": Instagram(loop=self.loop, utils=self.utils),
-            "tiktok": Tiktok(loop=self.loop),
             "lemmy": Lemmy(loop=self.loop, utils=self.utils),
             "piefed": Piefed(loop=self.loop, utils=self.utils)
         }
@@ -119,7 +116,7 @@ class MautrFxEmbedBot(Plugin):
 
         previews = []
         for url in api_urls:
-            if url[0] in ("instagram", "tiktok"):
+            if url[0] == "instagram":
                 preview_raw = await self.utils.get_html_preview(url[1])
             else:
                 preview_raw = await self.utils.get_preview(url[1])
@@ -145,7 +142,6 @@ class MautrFxEmbedBot(Plugin):
             self._handle_twitter,
             self._handle_bluesky,
             self._handle_instagram,
-            self._handle_tiktok,
             self._handle_mastodon,
             self._handle_lemmy,
             self._handle_piefed
@@ -181,12 +177,6 @@ class MautrFxEmbedBot(Plugin):
         for domain in self.config["instagram_domains"]:
             if url.startswith(f"https://{domain}/reel"):
                 return "instagram", url.replace(domain, "www.instagram.com")
-        return None
-
-    async def _handle_tiktok(self, url: str) -> tuple[str, str] | None:
-        for domain in self.config["tiktok_domains"]:
-            if url.startswith(f"https://{domain}"):
-                return "tiktok", url.replace(domain, "vm.tiktok.com")
         return None
 
     async def _handle_mastodon(self, url: str) -> tuple[str, str] | None:
