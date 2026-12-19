@@ -27,7 +27,7 @@ class Lemmy:
                 text=await self.loop.run_in_executor(
                     None,
                     self.utils.fedi_forum_parse_text,
-                    data["comment"].get("content")
+                    (data["comment"].get("content"), 4)
                 ),
                 text_md=await self.loop.run_in_executor(
                     None,
@@ -72,7 +72,7 @@ class Lemmy:
             text=await self.loop.run_in_executor(
                 None,
                 self.utils.fedi_forum_parse_text,
-                data["post"].get("body")
+                (data["post"].get("body"), 4)
             ),
             text_md=await self.loop.run_in_executor(
                 None,

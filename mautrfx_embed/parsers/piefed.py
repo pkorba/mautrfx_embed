@@ -31,7 +31,7 @@ class Piefed:
                 text=await self.loop.run_in_executor(
                     None,
                     self.utils.fedi_forum_parse_text,
-                    data["comment"].get("body")
+                    (data["comment"].get("body"), 2)
                 ),
                 text_md=await self.loop.run_in_executor(
                     None,
@@ -82,7 +82,7 @@ class Piefed:
             text=await self.loop.run_in_executor(
                 None,
                 self.utils.fedi_forum_parse_text,
-                data["post"].get("body")
+                (data["post"].get("body"), 2)
             ),
             text_md=await self.loop.run_in_executor(
                 None,

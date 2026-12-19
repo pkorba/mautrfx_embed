@@ -17,7 +17,7 @@ from .datastructures import Media
 class Utilities:
     INSTANCE_NAME = re.compile(r"https://(www\.)?(?P<base_url>.+?)/.*")
     SPOILER_TAG = re.compile(r":::\s?spoiler\s(?:(.*?)\n)?(.*?):::", flags=re.I | re.DOTALL)
-    INLINE_SPOILER_TAG = re.compile(r"\|\|(.*?)\|\|", re.DOTALL)
+    INLINE_SPOILER_TAG = re.compile(r"\|\|(.*?)\|\||>!(.*?)!<", re.DOTALL)
     EMPTY_LINK = re.compile(r"\[]\((.+?)\)")
     FLAIRS_TITLE = re.compile(r"^(?P<flairs>(?:\[[^\[\]]+?]\s?)*)(?P<title>.*)")
     FLAIR_LIST = re.compile(r"\[(.*?)]")
@@ -290,12 +290,13 @@ class Utilities:
             flairs = self.FLAIR_LIST.findall(flairs_str)
         return title, flairs
 
-    def fedi_forum_parse_text(self, text: str) -> str:
+    def fedi_forum_parse_text(self, text_tab: tuple[str, int]) -> str:
         """
         Parse Markdown text of a post and convert it into HTML
-        :param text: Markdown body of a post
+        :param text_tab: tuple with Markdown body of a post and tab length
         :return: HTML text
         """
+        text, tab_length = text_tab
         if not text:
             return ""
         # Don't try to display inline images
@@ -303,20 +304,42 @@ class Utilities:
         # For links with no alt text use the URL because they're not visible otherwise
         text = self.EMPTY_LINK.sub(r"[\1](\1)", text)
         # Fix custom spoiler tags that markdown lib can't convert on its own
-        text = self.SPOILER_TAG.sub(
-            r"<details markdown='1'><summary markdown='1'>\1 </summary>\2</details>",
-            text
-        )
+        text = self.SPOILER_TAG.sub(self.replace_spoiler, text)
         text = self.INLINE_SPOILER_TAG.sub(
-            r"<span data-mx-spoiler markdown='1'>\1</span>",
+            lambda match: (
+                "<span data-mx-spoiler markdown='1'>"
+                f"{match.group(1) if match.group(1) is not None else match.group(2)}"
+                "</span>"
+            ),
             text
         )
         text = markdown.markdown(
             text,
-            extensions=["tables", "fenced_code", "md_in_html"],
+            tab_length=tab_length,
+            extensions=[
+                "tables",
+                "fenced_code",
+                "md_in_html",
+                "footnotes",
+                "pymdownx.betterem",
+                "pymdownx.tilde",
+                "pymdownx.caret",
+                "pymdownx.fancylists",
+                "pymdownx.quotes",
+            ],
             output_format="html"
         )
         return text
+
+    def replace_spoiler(self, match: re.Match[str]) -> str:
+        label = match.group(1)
+        if not label or not label.strip():
+            label = "Spoiler"
+
+        return (
+            "<details markdown='1'><summary markdown='1'>"
+            f"{label} </summary>{match.group(2)}</details>"
+        )
 
     def fedi_forum_parse_markdown(self, text: str) -> str:
         """

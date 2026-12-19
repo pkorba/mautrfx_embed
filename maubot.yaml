@@ -10,6 +10,7 @@ dependencies:
   - html2text >= 2025.4.15
   - lxml >= 6.2.1
   - markdown >= 3.10.1
+  - pymdown-extensions >= 14.0
 main_class: MautrFxEmbedBot
 config: true
 extra-files:
