@@ -298,8 +298,8 @@ class Utilities:
         """
         if not text:
             return ""
-        # Don't try to display inline images, fix escaping, fix newlines
-        text = text.replace("![", "[").replace("\\", "").replace("\n", "  \n")
+        # Don't try to display inline images
+        text = text.replace("![", "[")
         # For links with no alt text use the URL because they're not visible otherwise
         text = self.EMPTY_LINK.sub(r"[\1](\1)", text)
         # Fix custom spoiler tags that markdown lib can't convert on its own
@@ -328,8 +328,8 @@ class Utilities:
             return ""
         # Fix custom spoiler tags
         text = self.SPOILER_TAG.sub(r"[\1] ||\2||", text)
-        # Don't try to display inline images and replace faulty newlines
-        text = text.replace("![", "[").replace("\\", "").replace("\n", "  \n")
+        # Don't try to display inline images
+        text = text.replace("![", "[")
         # For links with no alt text use the URL because they're not visible otherwise
         text = self.EMPTY_LINK.sub(r"[\1](\1)", text)
         return text
