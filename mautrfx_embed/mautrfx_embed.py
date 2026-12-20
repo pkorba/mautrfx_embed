@@ -51,7 +51,10 @@ class MautrFxEmbedBot(Plugin):
         r"(?:app\.bsky\.feed\.)?post/(?P<post_id>[A-Za-z0-9]+)"
     )
     MASTODON_URL = re.compile(
-        r"(?P<base_url>https://[^/]+)/@[A-Za-z0-9_]+/(?P<status_id>[0-9]+)"
+        r"(?P<base_url>https://[^/]+)/((@[A-Za-z0-9_]+)|"  # mastodon
+        r"notice|"  # pleroma/akkoma
+        r"(post/[A-Za-z0-9]+/reply/\d+)|post)"  # bonfire comment + post
+        r"/(?P<status_id>[A-Za-z0-9]+)"
     )
     LEMMY_URL = re.compile(
         r"^(?P<base_url>https://[^/]+)/"
@@ -59,8 +62,8 @@ class MautrFxEmbedBot(Plugin):
         r"/?(?:\?[^#]*)?$"
     )
     PIEFED_URL = re.compile(
-        r"(?P<base_url>https://[^/]+)/"
-        r"(?:c/[A-Za-z0-9_.@]+/p/(?P<post_id>\d+)|post/\d+[/#]comment[/_](?P<comment_id>\d+))"
+        r"(?P<base_url>https://[^/]+)/(?:(?:post/\d+[/#])?comment[/_](?P<comment_id>\d+)|"
+        r"(?:(c/[A-Za-z0-9_.@]+/p)|post)/(?P<post_id>\d+))"
     )
 
     utils = None
@@ -149,7 +152,9 @@ class MautrFxEmbedBot(Plugin):
         for _, url in urls:
             for handler in handlers:
                 result = await handler(url)
-                if result:
+                # Use skip to continue instead of breaking the loop
+                # (Piefed supports the same patterns that Lemmy does)
+                if result and result[0] != "skip":
                     if result not in api_urls:
                         api_urls.append(result)
                     break
@@ -182,12 +187,18 @@ class MautrFxEmbedBot(Plugin):
     async def _handle_mastodon(self, url: str) -> tuple[str, str] | None:
         m = self.MASTODON_URL.match(url)
         if m is not None:
-            return "mastodon", f"{m.group("base_url")}/api/v1/statuses/{m.group("status_id")}"
+            software = await self.utils.get_fedi_soft_identifier(m.group("base_url"))
+            if software in ("mastodon", "bonfire", "pleroma", "akkoma"):
+                return "mastodon", f"{m.group("base_url")}/api/v1/statuses/{m.group("status_id")}"
         return None
 
     async def _handle_lemmy(self, url: str) -> tuple[str, str] | None:
         m = self.LEMMY_URL.match(url)
         if m is not None:
+            software = await self.utils.get_fedi_soft_identifier(m.group("base_url"))
+            if software != "lemmy":
+                return "skip", ""
+
             comment = m.group("comment_id") if m.group("comment_id") else m.group("comment_id2")
             if comment:
                 return "lemmy", f"{m.group("base_url")}/api/v3/comment?id={comment}"
@@ -197,6 +208,10 @@ class MautrFxEmbedBot(Plugin):
     async def _handle_piefed(self, url: str) -> tuple[str, str] | None:
         m = self.PIEFED_URL.match(url)
         if m is not None:
+            software = await self.utils.get_fedi_soft_identifier(m.group("base_url"))
+            if software != "piefed":
+                return None
+
             if m.group("comment_id"):
                 return (
                     "piefed", f"{m.group("base_url")}/api/alpha/comment?id={m.group("comment_id")}"

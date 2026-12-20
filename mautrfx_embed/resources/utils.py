@@ -1,6 +1,7 @@
 import io
 import re
 import time
+from urllib.parse import urljoin
 from calendar import timegm
 from time import strptime
 from typing import Any
@@ -379,3 +380,27 @@ class Utilities:
         else:
             status = f"{s + 1} second{"s" if s > 0 else ""} left"
         return status
+
+    async def get_fedi_soft_identifier(self, base_url: str) -> str:
+        url = urljoin(base_url, ".well-known/nodeinfo")
+        nodeinfo_link = await self.get_preview(url)
+        if not nodeinfo_link:
+            return ""
+
+        nodeinfo_list = nodeinfo_link.get("links", [])
+        if not nodeinfo_list:
+            return ""
+
+        href = nodeinfo_list[0].get("href")
+        if not href:
+            return ""
+
+        nodeinfo = await self.get_preview(href)
+        if not nodeinfo:
+            return ""
+
+        software_name = nodeinfo.get("software", {}).get("name")
+        if not software_name:
+            return ""
+
+        return software_name
