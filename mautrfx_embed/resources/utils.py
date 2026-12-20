@@ -23,6 +23,7 @@ class Utilities:
     FLAIRS_TITLE = re.compile(r"^(?P<flairs>(?:\[[^\[\]]+?]\s?)*)(?P<title>.*)")
     FLAIR_LIST = re.compile(r"\[(.*?)]")
     shitter_url = "https://codeberg.org/shitter/shitter/raw/branch/master/instances.json"
+    fedi_url_cache: dict[str, str] = {}
 
     def __init__(
             self,
@@ -384,6 +385,10 @@ class Utilities:
         return status
 
     async def get_fedi_soft_identifier(self, base_url: str) -> str:
+        software_name = self.fedi_url_cache.get(base_url, "")
+        if software_name:
+            return software_name
+
         url = urljoin(base_url, ".well-known/nodeinfo")
         nodeinfo_link = await self.get_preview(url)
         if not nodeinfo_link:
@@ -404,6 +409,8 @@ class Utilities:
         software_name = nodeinfo.get("software", {}).get("name")
         if not software_name:
             return ""
+
+        self.fedi_url_cache[base_url] = software_name
 
         return software_name
 
