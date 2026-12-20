@@ -71,6 +71,7 @@ class MautrFxEmbedBot(Plugin):
     forum = None
     sharedfmt = None
     parsers = None
+    shitter_domains: list[str] = []
 
     async def start(self) -> None:
         await super().start()
@@ -103,6 +104,11 @@ class MautrFxEmbedBot(Plugin):
             "lemmy": Lemmy(loop=self.loop, utils=self.utils),
             "piefed": Piefed(loop=self.loop, utils=self.utils)
         }
+        self.shitter_domains = await self.utils.load_shitter_instances()
+        if self.shitter_domains:
+            self.log.info(f"Loaded {len(self.shitter_domains)} shitter intances.")
+        else:
+            self.log.error("Failed to load shitter instances.")
 
     @command.passive(r"(https://\S+)", multiple=True)
     async def embed(self, evt: MessageEvent, matches: list[tuple[str, str]]) -> None:
@@ -161,7 +167,7 @@ class MautrFxEmbedBot(Plugin):
         return api_urls
 
     async def _handle_twitter(self, url: str) -> tuple[str, str] | None:
-        for domain in self.config["twitter_domains"]:
+        for domain in set(self.config["twitter_domains"] + self.shitter_domains):
             if url.startswith(f"https://{domain}") and self.TWITTER_URL.match(url):
                 return "twitter", url.replace(domain, "api.fxtwitter.com")
         return None

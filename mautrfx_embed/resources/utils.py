@@ -22,6 +22,7 @@ class Utilities:
     EMPTY_LINK = re.compile(r"\[]\((.+?)\)")
     FLAIRS_TITLE = re.compile(r"^(?P<flairs>(?:\[[^\[\]]+?]\s?)*)(?P<title>.*)")
     FLAIR_LIST = re.compile(r"\[(.*?)]")
+    shitter_url = "https://codeberg.org/shitter/shitter/raw/branch/master/instances.json"
 
     def __init__(
             self,
@@ -32,7 +33,8 @@ class Utilities:
         self.files = files
         self.config = self.bot.config
         self.headers = {
-            "User-Agent": "MautrFxEmbedBot/2.1.6"
+            "User-Agent": "MautrFxEmbedBot/2.1.6",
+            "Accept": "application/json",
         }
         self.headers_fake = {
             "User-Agent": "WhatsApp/2"
@@ -100,7 +102,7 @@ class Utilities:
                 timeout=timeout,
                 raise_for_status=True
             )
-            return await response.json()
+            return await response.json(content_type=None)
         except ClientError as e:
             self.bot.log.error(f"Connection failed: {e}")
             return ""
@@ -404,3 +406,12 @@ class Utilities:
             return ""
 
         return software_name
+
+    async def load_shitter_instances(self) -> list[str]:
+        shitters_list = await self.get_preview(self.shitter_url)
+        if not shitters_list:
+            return []
+
+        return [
+            shit["url"].replace("https://", "") for shit in shitters_list if shit.get("url")
+        ]
