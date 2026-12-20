@@ -50,19 +50,19 @@ class MautrFxEmbedBot(Plugin):
         r"https://[^/]+(?:/profile)?/@?(?P<username>[A-Za-z0-9:.-]+)/"
         r"(?:app\.bsky\.feed\.)?post/(?P<post_id>[A-Za-z0-9]+)"
     )
-    MASTODON_URL = re.compile(
-        r"(?P<base_url>https://[^/]+)/((@[A-Za-z0-9_]+)|"  # mastodon
-        r"notice|"  # pleroma/akkoma
-        r"(post/[A-Za-z0-9]+/reply/\d+)|post)"  # bonfire comment + post
-        r"/(?P<status_id>[A-Za-z0-9]+)"
+    MASTODON_URL = re.compile(r"^(?P<base_url>https://[^/]+)/@[A-Za-z0-9_]+/(?P<status_id>[0-9]+)")
+    BONFIRE_URL = re.compile(
+        r"^(?P<base_url>https://[^/]+)/((post/[A-Za-z0-9]{26}/reply/\d+)|post)/"
+        r"(?P<status_id>[A-Za-z0-9]{26})"
     )
+    AKKOMA_URL = re.compile(r"^(?P<base_url>https://[^/]+)/notice/(?P<status_id>[A-Za-z0-9]+)")
     LEMMY_URL = re.compile(
         r"^(?P<base_url>https://[^/]+)/"
         r"(?:post/(?P<post_id>\d+)(?:/(?P<comment_id>\d+))?|comment/(?P<comment_id2>\d+))"
         r"/?(?:\?[^#]*)?$"
     )
     PIEFED_URL = re.compile(
-        r"(?P<base_url>https://[^/]+)/(?:(?:post/\d+[/#])?comment[/_](?P<comment_id>\d+)|"
+        r"^(?P<base_url>https://[^/]+)/(?:(?:post/\d+[/#])?comment[/_](?P<comment_id>\d+)|"
         r"(?:(c/[A-Za-z0-9_.@]+/p)|post)/(?P<post_id>\d+))"
     )
 
@@ -192,6 +192,11 @@ class MautrFxEmbedBot(Plugin):
 
     async def _handle_mastodon(self, url: str) -> tuple[str, str] | None:
         m = self.MASTODON_URL.match(url)
+        if m is None:
+            m = self.BONFIRE_URL.match(url)
+        if m is None:
+            m = self.AKKOMA_URL.match(url)
+
         if m is not None:
             software = await self.utils.get_fedi_soft_identifier(m.group("base_url"))
             if software in ("mastodon", "bonfire", "pleroma", "akkoma"):
