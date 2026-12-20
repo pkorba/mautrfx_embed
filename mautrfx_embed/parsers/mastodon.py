@@ -208,7 +208,7 @@ class Mastodon:
                         metadata.get("height", 0)) < self.utils.config["thumbnail_small"]
                 )
             ):
-                metadata = elem["meta"].get("original")
+                metadata = elem["meta"].get("original", {})
                 thumb = elem["url"]
             photo = Media(
                 width=metadata.get("width", 0),
