@@ -1,5 +1,5 @@
 # MautrFxEmbed  
-A maubot plugin that passively scans your chats for links to X/Twitter, BlueSky, Mastodon posts, Lemmy, Piefed posts or comments, Instagram reels, and responds with a message that embeds the content of those links. This project was inspired by FxEmbed.
+A maubot plugin that passively scans your chats for links to X/Twitter, BlueSky, Instagram reels, bunch of Fediverse services (Mastodon, Bonfire, Pleroma, Akkoma, Lemmy, PieFed, PyLova) and responds with a message that embeds the content of those links. This project was inspired by FxEmbed.
 
 The plugin requires the following Python packages that are not part of the default maubot installation:
 * pillow
@@ -7,13 +7,14 @@ The plugin requires the following Python packages that are not part of the defau
 * html2text
 * lxml
 * markdown
+* pymdown-extensions
 
 These packages are not installed automatically with the plugin. They can be installed the same way you [install maubot](https://docs.mau.fi/maubot/usage/setup/index.html#production-setup):
 
 ```
 cd maubot
 source ./bin/activate
-pip install --upgrade pillow filetype html2text lxml markdown
+pip install --upgrade pillow filetype html2text lxml markdown pymdown-extensions
 ```
 
 ### Key features  
@@ -24,7 +25,7 @@ pip install --upgrade pillow filetype html2text lxml markdown
 - plugin supports the translation syntax from FxEmbed but only for X/Twitter posts
 - plugin respects NSFW status of original posts, but it's possible to override this in the settings
 - links to videos bring you directly to a barebones media player
-- for Lemmy and Piefed the plugin supports links to both posts and comments
+- for Lemmy, PieFed, and PyLova the plugin supports links to both posts and comments
 
 ## Screenshots  
 <img width="30%" height="30%" alt="twitter_video" src="https://github.com/user-attachments/assets/bc714d3d-85ab-4f79-9ace-9c863b68b4ca" />
@@ -49,9 +50,9 @@ You can configure the plugin in maubot's control panel.
 * `localtime`  - if `true` uses local time, if `false` uses UTC time zone (default `true`)
 * `translation_only` - if `true` the original text of the tweet is omitted and only translated text is shown, if `false` both original text and translation are visible
 * `fedi_excluded_flairs` - list of Lemmy/Piefed flairs for which a post content preview is not generated
-* `fedi_excluded_comment_flairs` - list of Lemmy/Piefed flairs for which a comment content preview is not generated
+* `fedi_excluded_comment_flairs` - list of Lemmy/PieFed flairs for which a comment content preview is not generated
 
-Settings contain several whitelists with URLs for each of the supported services. The lists contain original service's addresses but can also contain URLs of alternative privacy frontends like Nitter instances. You can freely add new or remove existing URLs from there. There are no lists for Mastodon, Lemmy, and Piefed because there are hundreds of instances of these, and it's impossible to list them all. That's why the plugin tries to recognize these purely based on a regular expression. This may lead to some false positives, but in that case the plugin will just fail silently.
+Settings contain several whitelists with URLs for each of the supported services. The lists contain original service's addresses but can also contain URLs of alternative privacy frontends like Nitter instances. You can freely add new or remove existing URLs from there. There are no lists for Fediverse links because there are hundreds of instances of these, and it's impossible to list them all. That's why the plugin tries to recognize these using regular expressions and data from `.well-known` URI. In case of `twitter_domains` the list contains various websites providing better embeds for X/Twitter links. It can also contain links to Nitter instances, but keeping these up to date might be annoying, so plugin downloads a list of active Nitter instances from [Shitter repository](https://codeberg.org/shitter/shitter/wiki/Instances) and loads them when the plugin starts, so you don't have to add these manually.
 
 ## FAQ  
 **Q:** Why BlueSky videos open in a website with some suspicious looking URL?  
@@ -79,7 +80,7 @@ Settings contain several whitelists with URLs for each of the supported services
 
 ### Known issues  
 - If you put a URL inside a spoiler, bot does not generate preview at all. It's unlikely that obscuring a whole preview will be implemented, because that works correctly only in Element Web/Desktop.
-- Currently, posts of *event* type are not supported (Piefed)
+- Currently, posts of *event* type are not supported (PieFed)
 
 ## Disclaimer  
-This plugin is not affiliated with X/Twitter, Bluesky, Mastodon, Instagram, Lemmy, Piefed, FxEmbed, and Instagram. It is not intended for commercial use or any purpose that violates Terms of Service of mentioned services. By using this plugin, you acknowledge that you will not use it in a way that infringes on these service's terms.
+This plugin is not affiliated with X/Twitter, Bluesky, Mastodon, Instagram, Lemmy, PieFed, Pleroma, Akkoma, Bonfire, PyLova, FxEmbed, and Instagram. It is not intended for commercial use or any purpose that violates Terms of Service of mentioned services. By using this plugin, you acknowledge that you will not use it in a way that infringes on these service's terms.
