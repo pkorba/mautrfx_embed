@@ -1,3 +1,5 @@
+from time import strftime, localtime, gmtime
+
 from .sharedfmt import SharedFmt
 from ..resources.datastructures import ForumPost
 from ..resources.utils import Utilities
@@ -87,3 +89,64 @@ class Forum:
             # Markdown
             return f"> **{" ".join(text)}**  \n>  \n"
         return ""
+
+    async def get_event(self, data: ForumPost, is_html: bool = True) -> str:
+        """
+        Get event content of the post
+        :param data: ForumPost data
+        :param is_html: True for HTML, False for Markdown
+        :return: Event text content
+        """
+        if not data.event:
+            return ""
+
+        event = data.event
+        text = ""
+        prefix = "" if is_html else "> "
+
+        if event.start or event.end:
+            text += "<b>When:</b><br>" if is_html else f"> **When:**  \n{prefix}"
+            text += f"{await self._get_time(event.start)}"
+            text += f" – {await self._get_time(event.end)}" if event.end else ""
+            text += "<br><br>" if is_html else "  \n>  \n"
+
+        if event.online:
+            text += "<b>Online Event:</b><br>" if is_html else "> **Online Event:**  \n"
+            text += f"{prefix}{event.online_link}"
+            text += "<br><br>" if is_html else "  \n>  \n"
+        else:
+            text += "<b>Location:</b><br>" if is_html else f"> **Location:**  \n{prefix}"
+            text += event.location.address or ""
+            text += (
+                f"{'<br>' if is_html else '  \n'}{prefix}"
+                if event.location.address and (event.location.city or event.location.country)
+                else ""
+            )
+            text += event.location.city or ""
+            text += ", " if event.location.city and event.location.country else ""
+            text += event.location.country or ""
+            text += "<br><br>" if is_html else "  \n>  \n"
+
+        if event.max_attendees:
+            text += "<b>Max Attendees:</b><br>" if is_html else "> **Max Attendees:**  \n"
+            text += f"{prefix}{event.max_attendees}"
+            text += "<br><br>" if is_html else "  \n>  \n"
+
+        if event.join_mode:
+            text += "<b>Join Mode:</b><br>" if is_html else "> **Join Mode:**  \n"
+            text += f"{prefix}{event.join_mode.title()}"
+            text += "<br><br>" if is_html else "  \n>  \n"
+
+        return text
+
+    async def _get_time(self, timestamp: int) -> str:
+        """
+        Get date and time of an event
+        :param timestamp: Unix timestamp
+        :return: Date and time, e.g. 'Fri., 25 Sep 2026, 12:00 GMT'
+        """
+        if not timestamp:
+            return ""
+
+        time_s = localtime(timestamp) if self.utils.config["localtime"] else gmtime(timestamp)
+        return strftime("%a., %d %b %Y, %H:%M %Z", time_s)

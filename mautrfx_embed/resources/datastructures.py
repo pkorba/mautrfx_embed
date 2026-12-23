@@ -42,6 +42,24 @@ class Poll:
 
 
 @dataclass
+class Location:
+    address: str
+    city: str
+    country: str
+
+
+@dataclass
+class Event:
+    start: int
+    end: int
+    max_attendees: int
+    online_link: str
+    join_mode: str
+    online: bool
+    location: Location
+
+
+@dataclass
 class BlogPost:
     text: str
     url: str
@@ -94,6 +112,7 @@ class ForumPost:
     photos: list[Media]
     videos: list[Media]
     poll: Poll
+    event: Event
     qtype: str
     name: str
     is_link: bool

@@ -324,6 +324,10 @@ class MautrFxEmbedBot(Plugin):
         html += await self.forum.get_title(post)
         body += await self.forum.get_title(post, False)
 
+        # Event
+        html += await self.forum.get_event(post)
+        body += await self.forum.get_event(post, False)
+
         # Text
         html += await self.forum.get_text(post)
         body += await self.forum.get_text(post, False)

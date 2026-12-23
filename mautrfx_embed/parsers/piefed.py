@@ -2,7 +2,7 @@ import time
 from asyncio import AbstractEventLoop
 from typing import Any
 
-from ..resources.datastructures import ForumPost, Media, Poll, Choice
+from ..resources.datastructures import ForumPost, Media, Poll, Choice, Event, Location
 from ..resources.utils import Utilities
 
 
@@ -61,6 +61,7 @@ class Piefed:
                 photos=[],
                 videos=[],
                 poll=None,
+                event=None,
                 qtype="piefed",
                 name=f"🥧 {self.utils.INSTANCE_NAME.sub(
                     r"\g<base_url>",
@@ -111,6 +112,7 @@ class Piefed:
             photos=await self._parse_photos(data),
             videos=await self._parse_videos(data),
             poll=await self._parse_poll(data),
+            event=await self._parse_event(data),
             qtype="piefed",
             name=f"🥧 {self.utils.INSTANCE_NAME.sub(
                 r"\g<base_url>",
@@ -154,6 +156,33 @@ class Piefed:
             choices=choices
         )
         return poll
+
+    async def _parse_event(self, data: Any) -> Event | None:
+        """
+        Extract event data from JSON
+        :param data: post's JSON from PieFed API
+        :return: Event object
+        """
+        event_raw = data["post"].get("event")
+        if not event_raw:
+            return None
+
+        location = event_raw.get("location", {})
+
+        event = Event(
+            start=await self.utils.parse_date(event_raw.get("start")),
+            end=await self.utils.parse_date(event_raw.get("end")),
+            max_attendees=event_raw.get("max_attendees"),
+            online_link=event_raw.get("online_link"),
+            join_mode=event_raw.get("join_mode"),
+            online=event_raw.get("online", False),
+            location=Location(
+                address=location.get("address"),
+                city=location.get("city"),
+                country=location.get("country"),
+            ),
+        )
+        return event
 
     async def _get_flairs(self, data: Any) -> list[str]:
         """
