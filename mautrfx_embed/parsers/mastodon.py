@@ -1,7 +1,6 @@
 import asyncio
 import mimetypes
 import re
-import time
 from asyncio import AbstractEventLoop
 from typing import Any
 
