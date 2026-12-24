@@ -166,9 +166,9 @@ class Mastodon:
         for elem in media:
             if elem["type"] not in ["video", "gifv", "audio"]:
                 continue
-            metadata = elem["meta"].get("small")
+            metadata = elem.get("meta", {}).get("small", {})
             if not metadata:
-                metadata = elem["meta"].get("original")
+                metadata = elem.get("meta", {}).get("original", {})
             video = Media(
                 width=metadata.get("width", 0),
                 height=metadata.get("height", 0),
@@ -193,7 +193,7 @@ class Mastodon:
         for elem in media:
             if elem["type"] != "image":
                 continue
-            metadata = elem["meta"].get("small")
+            metadata = elem.get("meta", {}).get("small", {})
             thumb = elem["preview_url"]
             if (
                 not metadata or (
@@ -207,7 +207,7 @@ class Mastodon:
                         metadata.get("height", 0)) < self.utils.config["thumbnail_small"]
                 )
             ):
-                metadata = elem["meta"].get("original", {})
+                metadata = elem.get("meta", {}).get("original", {})
                 thumb = elem["url"]
             photo = Media(
                 width=metadata.get("width", 0),
