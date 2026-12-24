@@ -90,6 +90,7 @@ class Utilities:
             return await response.read()
         except ClientError as e:
             self.bot.log.error(f"Downloading image - connection failed: {url}: {e}")
+            return None
 
     async def get_preview(self, url: str) -> Any:
         """
@@ -368,36 +369,30 @@ class Utilities:
         return status
 
     async def get_fedi_soft_identifier(self, base_url: str) -> str:
-        software_name = self.fedi_url_cache.get(base_url, "")
-        if software_name:
+        """
+        Get software identifier from .well-known URL
+        :param base_url: base URL of an instance
+        :return: software identifier of an instance
+        """
+        if software_name := self.fedi_url_cache.get(base_url, ""):
             return software_name
 
-        url = urljoin(base_url, ".well-known/nodeinfo")
-        nodeinfo_link = await self.get_preview(url)
-        if not nodeinfo_link:
-            return ""
+        nodeinfo_link = await self.get_preview(urljoin(base_url, ".well-known/nodeinfo"))
+        nodeinfo_list = (nodeinfo_link or {}).get("links") or []
+        href = nodeinfo_list[0].get("href") if nodeinfo_list else ""
+        nodeinfo = await self.get_preview(href) if href else None
 
-        nodeinfo_list = nodeinfo_link.get("links", [])
-        if not nodeinfo_list:
-            return ""
-
-        href = nodeinfo_list[0].get("href")
-        if not href:
-            return ""
-
-        nodeinfo = await self.get_preview(href)
-        if not nodeinfo:
-            return ""
-
-        software_name = nodeinfo.get("software", {}).get("name")
-        if not software_name:
-            return ""
-
-        self.fedi_url_cache[base_url] = software_name
+        software_name = ((nodeinfo or {}).get("software") or {}).get("name") or ""
+        if software_name:
+            self.fedi_url_cache[base_url] = software_name
 
         return software_name
 
     async def load_shitter_instances(self) -> list[str]:
+        """
+        Load list of URLs of shitter instances from shitter repository
+        :return: list of shitter instances
+        """
         shitters_list = await self.get_preview(self.shitter_url)
         if not shitters_list:
             return []
