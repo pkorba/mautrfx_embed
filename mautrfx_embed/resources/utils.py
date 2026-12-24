@@ -13,12 +13,14 @@ from mautrix.errors import MatrixResponseError
 from maubot import Plugin
 
 from .datastructures import Media
+from .inline_spoiler import SpoilerExtension
+from .image_as_link import ImageAsLinkExtension
 
 
 class Utilities:
     INSTANCE_NAME = re.compile(r"https://(www\.)?(?P<base_url>.+?)/.*")
     SPOILER_TAG = re.compile(r":::\s?spoiler\s(?:(.*?)\n)?(.*?):::", flags=re.I | re.DOTALL)
-    INLINE_SPOILER_TAG = re.compile(r"\|\|(.*?)\|\||>!(.*?)!<", re.DOTALL)
+    INLINE_SPOILER_TAG = re.compile(r">!(.*?)!<", re.DOTALL)
     EMPTY_LINK = re.compile(r"\[]\((.+?)\)")
     FLAIRS_TITLE = re.compile(r"^(?P<flairs>(?:\[[^\[\]]+?]\s?)*)(?P<title>.*)")
     FLAIR_LIST = re.compile(r"\[(.*?)]")
@@ -303,20 +305,7 @@ class Utilities:
         text, tab_length = text_tab
         if not text:
             return ""
-        # Don't try to display inline images
-        text = text.replace("![", "[")
-        # For links with no alt text use the URL because they're not visible otherwise
-        text = self.EMPTY_LINK.sub(r"[\1](\1)", text)
-        # Fix custom spoiler tags that markdown lib can't convert on its own
-        text = self.SPOILER_TAG.sub(self.replace_spoiler, text)
-        text = self.INLINE_SPOILER_TAG.sub(
-            lambda match: (
-                "<span data-mx-spoiler markdown='1'>"
-                f"{match.group(1) if match.group(1) is not None else match.group(2)}"
-                "</span>"
-            ),
-            text
-        )
+
         text = markdown.markdown(
             text,
             tab_length=tab_length,
@@ -330,20 +319,13 @@ class Utilities:
                 "pymdownx.caret",
                 "pymdownx.fancylists",
                 "pymdownx.quotes",
+                SpoilerExtension(),
+                ImageAsLinkExtension(),
             ],
             output_format="html"
         )
+
         return text
-
-    def replace_spoiler(self, match: re.Match[str]) -> str:
-        label = match.group(1)
-        if not label or not label.strip():
-            label = "Spoiler"
-
-        return (
-            "<details markdown='1'><summary markdown='1'>"
-            f"{label} </summary>{match.group(2)}</details>"
-        )
 
     def fedi_forum_parse_markdown(self, text: str) -> str:
         """
@@ -355,6 +337,7 @@ class Utilities:
             return ""
         # Fix custom spoiler tags
         text = self.SPOILER_TAG.sub(r"[\1] ||\2||", text)
+        text = self.INLINE_SPOILER_TAG.sub(r"||\1||", text)
         # Don't try to display inline images
         text = text.replace("![", "[")
         # For links with no alt text use the URL because they're not visible otherwise
