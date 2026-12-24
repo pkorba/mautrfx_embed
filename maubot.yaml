@@ -1,6 +1,6 @@
 maubot: 0.1.0
 id: com.github.pkorba.mautrfx_embed
-version: 2.1.6
+version: 3.0.0
 license: MIT
 modules:
   - mautrfx_embed

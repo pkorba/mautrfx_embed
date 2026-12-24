@@ -36,7 +36,7 @@ class Utilities:
         self.files = files
         self.config = self.bot.config
         self.headers = {
-            "User-Agent": "MautrFxEmbedBot/2.1.6",
+            "User-Agent": "MautrFxEmbedBot/3.0.0",
             "Accept": "application/json",
         }
         self.headers_fake = {
