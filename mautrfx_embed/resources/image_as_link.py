@@ -12,7 +12,7 @@ class ImageAsLinkPreprocessor(Preprocessor):
 
         for line in lines:
             line = line.replace("![", "[")
-            line = self.EMPTY_LINK.sub(r"[\1](\1)", line)
+            line = self.EMPTY_LINK.sub(r"[🔗IMAGE](\1)", line)
             result.append(line)
 
         return result
