@@ -15,14 +15,18 @@ class SpoilerInlineProcessor(InlineProcessor):
 
 
 class SpoilerBlockProcessor(BlockProcessor):
-    OPEN_RE = re.compile(
-        r'^[ ]{0,3}::: spoiler(?:[ \t]+(.*?))?[ \t]*$',
-        re.MULTILINE|re.IGNORECASE,
-    )
-    CLOSE_RE = re.compile(
-        r'^[ ]{0,3}:::[ \t]*$',
-        re.MULTILINE,
-    )
+    def __init__(self, parser):
+        super().__init__(parser)
+        max_indent = self.tab_length - 1
+
+        self.OPEN_RE = re.compile(
+            rf'^[ ]{{0,{max_indent}}}::: spoiler(?:[ \t]+(.*?))?[ \t]*$',
+            re.MULTILINE | re.IGNORECASE,
+        )
+        self.CLOSE_RE = re.compile(
+            rf'^[ ]{{0,{max_indent}}}:::[ \t]*$',
+            re.MULTILINE,
+        )
 
     def test(self, parent, block):
         return self.OPEN_RE.match(block) is not None
